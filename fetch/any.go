@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 
 	"golang.org/x/net/html"
@@ -21,6 +22,11 @@ func any(url string) (*Details, error) {
 		res *http.Response
 		req *http.Request
 	)
+
+	ua := os.Getenv("TLDR_UA")
+	if ua == "" {
+		ua = userAgent
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
