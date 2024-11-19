@@ -13,7 +13,7 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-const userAgent = "TL;DR cli/1.0"
+const userAgent = "TLDR cli/1.1"
 
 func any(url string) (*Details, error) {
 	var (
