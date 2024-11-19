@@ -48,6 +48,10 @@ func (c *helpCmd) ParseArgs(subcommand string, args ...string) error {
 	return nil
 }
 
+// TODO:
+// Document env vars:
+// TLDR_UA     - override default user agent
+// TLDR_CONFIG - override default config file location
 func (c *helpCmd) Help(subcommand string, args ...string) {
 	fmt.Printf("Usage: %s <options> <command>\n\n", binaryName)
 	fmt.Printf(
