@@ -93,7 +93,7 @@ func matchEntry(source *storage.Source, needle string) (*storage.Entry, error) {
 	results := locateMatches(source.Records, needle, 0, &[]findFilter{})
 	switch len(results) {
 	case 0:
-		fmt.Printf("no matching entries were found for '%s'\n", needle)
+		fmt.Printf("No matching entries were found for '%s'\n", needle)
 		return nil, errNoEntryFound
 
 	case 1:
@@ -101,7 +101,7 @@ func matchEntry(source *storage.Source, needle string) (*storage.Entry, error) {
 		return matchedEntry, nil
 
 	default:
-		fmt.Printf("Multiple matches found for '%s', using interactive mode\n", needle)
+		fmt.Printf("Several entries matches '%s', please select the one to amend\n", needle)
 
 		if matchedEntry, err = selectEntry(results); err != nil {
 			return nil, err
@@ -146,7 +146,7 @@ func selectEntry(results []searchResult) (*storage.Entry, error) {
 		selection = strings.ToUpper(strings.TrimSpace(selection))
 
 		if len(selection) == 0 {
-			fmt.Println("Invalid selection, try again")
+			fmt.Println("Invalid selection, try again. To quit, please select 'Q'.")
 			continue
 		}
 
