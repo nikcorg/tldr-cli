@@ -74,13 +74,13 @@ func (e *editCmd) Execute(subcommand string, args ...string) error {
 
 func (e *editCmd) Help(subcommand string, args ...string) {
 	fmt.Print(strings.Replace(heredoc.Doc(`
-		Edit the previous ar an arbitrary existing entry
+		Edit the previous or any existing entry
 
 		__BINARY_NAME__ edit [<search term>]
 
 		When no search term is passed, the most recent entry is assumed.
 		When several entries match the search term, an interactive multiple
-		choice menu is provided.
+		choice menu is presented.
 
 		The edit command is always interactive.
 	`), "__BINARY_NAME__", binaryName, -1))
