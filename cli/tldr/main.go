@@ -59,15 +59,10 @@ func main() {
 	}
 }
 
-func splitCommand(cmd string) (string, string) {
-	if cmd == "" {
-		return "", ""
-	} else if !strings.Contains(cmd, ":") {
-		return cmd, ""
-	}
-	cmds := strings.SplitN(cmd, ":", 2)
-
-	return cmds[0], cmds[1]
+// Each command decides whether its first argument names a subcommand.
+// The dispatcher only calls hasSubcommand when args is non-empty.
+type subcommandMatcher interface {
+	hasSubcommand(verb string, args []string) bool
 }
 
 func runnableForCommand(firstArg string, args []string) (runnable, string, string, []string) {
@@ -76,7 +71,7 @@ func runnableForCommand(firstArg string, args []string) (runnable, string, strin
 		nextArgs        = args
 	)
 
-	command, subcommand := splitCommand(firstArg)
+	command, subcommand, joined := strings.Cut(firstArg, ":")
 
 	for _, c := range commands {
 		for _, v := range c.Verbs() {
@@ -90,6 +85,10 @@ func runnableForCommand(firstArg string, args []string) (runnable, string, strin
 	if runnableCommand == nil {
 		subcommand = ""
 		runnableCommand, nextArgs = defaultRunnable(firstArg, args)
+	} else if !joined && len(args) > 0 {
+		if c, ok := runnableCommand.(subcommandMatcher); ok && c.hasSubcommand(command, args) {
+			subcommand, nextArgs = args[0], args[1:]
+		}
 	}
 
 	return runnableCommand, command, subcommand, nextArgs

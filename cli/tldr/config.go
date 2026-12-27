@@ -23,11 +23,26 @@ func (c *configCmd) Verbs() []string {
 	return []string{"config"}
 }
 
+func (c *configCmd) hasSubcommand(_ string, args []string) bool {
+	switch args[0] {
+	case "get", "set", "show", "init":
+		return true
+	}
+	return false
+}
+
 func (c *configCmd) Init() {
 	c.forced = false
 }
 
 func (c *configCmd) ParseArgs(subcommand string, args ...string) error {
+	if subcommand == "get" && len(args) < 1 {
+		return fmt.Errorf("config get requires a key")
+	}
+	if subcommand == "set" && len(args) < 2 {
+		return fmt.Errorf("config set requires a key and a value")
+	}
+
 	for _, arg := range args {
 		if strings.HasPrefix(arg, "-") {
 			switch arg {
@@ -79,10 +94,10 @@ func (c *configCmd) Help(subcommand string, args ...string) {
 	fmt.Print(strings.Replace(heredoc.Doc(`
 		Initialise, show or alter configuration
 
-		__BINARY_NAME__ config:get <key>
-		__BINARY_NAME__ config:set <key> <value>
-		__BINARY_NAME__ config:show
-		__BINARY_NAME__ config:init [-f]
+		__BINARY_NAME__ config get <key>
+		__BINARY_NAME__ config set <key> <value>
+		__BINARY_NAME__ config show
+		__BINARY_NAME__ config init [-f]
 
 		-f, --force		force (only useful for resetting the config)
 	`), "__BINARY_NAME__", binaryName, -1))
