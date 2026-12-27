@@ -18,7 +18,7 @@ clean:
 	rm bin/$(BINARY_NAME)*
 
 run:
-	go run cli/tldr/*.go
+	go run ./cli/tldr
 
 .PHONY: $(PLATFORMS)
 $(PLATFORMS):

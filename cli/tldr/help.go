@@ -65,6 +65,8 @@ func (c *helpCmd) Help(subcommand string, args ...string) {
 	))
 
 	fmt.Println()
+	fmt.Println("Use a space or a colon before a subcommand (for example, config get or config:get).")
+	fmt.Println()
 	fmt.Printf("Options for %s\n", binaryName)
 	flag.PrintDefaults()
 }

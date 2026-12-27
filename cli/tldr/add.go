@@ -32,6 +32,14 @@ func (c *addCmd) Verbs() []string {
 	return []string{"add", "amend"}
 }
 
+func (c *addCmd) hasSubcommand(verb string, args []string) bool {
+	switch args[0] {
+	case "title", "source", "related":
+		return verb == "amend"
+	}
+	return false
+}
+
 func (c *addCmd) Execute(subcommand string, args ...string) error {
 	log.Debugf("add:%s, args=%v", subcommand, args)
 
@@ -40,9 +48,15 @@ func (c *addCmd) Execute(subcommand string, args ...string) error {
 		return err
 	}
 
+	if subcommand != "" {
+		if source.Size() == 0 || source.FirstRecord() == nil || source.FirstRecord().MostRecentEntry() == nil {
+			return errNoEntryFound
+		}
+	}
+
 	switch subcommand {
 	case "title":
-		err = amendTitle(source, c.url.Val())
+		err = amendTitle(source, c.title.Val())
 
 	case "source":
 		err = amendSource(source, c.url.Val())
@@ -90,13 +104,29 @@ func (c *addCmd) Help(subcommand string, args ...string) {
 
 		Add (as amend) also provides a non-interactive form of amending the previous entry
 
-		__BINARY_NAME__ amend:related <url>
-		__BINARY_NAME__ amend:source <url>
-		__BINARY_NAME__ amend:title <title>
+		__BINARY_NAME__ amend related <url>
+		__BINARY_NAME__ amend source <url>
+		__BINARY_NAME__ amend title <title>
 	`), "__BINARY_NAME__", binaryName, -1))
 }
 
 func (c *addCmd) ParseArgs(subcommand string, args ...string) error {
+	switch subcommand {
+	case "title":
+		title := strings.Join(args, " ")
+		if strings.TrimSpace(title) == "" {
+			return fmt.Errorf("amend title requires a title")
+		}
+		c.title.Set(title)
+		return nil
+	case "source", "related":
+		if len(args) != 1 || !strings.HasPrefix(args[0], "http") {
+			return errURLNotFound
+		}
+		c.url.Set(args[0])
+		return nil
+	}
+
 	urlFound := false
 	argsCopy := args[0:]
 

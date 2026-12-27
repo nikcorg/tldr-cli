@@ -40,12 +40,12 @@ func TestUnmarshalYAML(t *testing.T) {
 	}{}
 
 	if err := yaml.Unmarshal([]byte(`beep: monthly`), &tmp); err != nil {
-		t.Fatalf(err.Error())
+		t.Fatal(err)
 	}
 	assert.Equal(Monthly, tmp.Beep)
 
 	if err := yaml.Unmarshal([]byte(`beep: m`), &tmp); err != nil {
-		t.Fatalf(err.Error())
+		t.Fatal(err)
 	}
 	assert.Equal(Monthly, tmp.Beep)
 }
@@ -61,7 +61,7 @@ func TestMarshalYAML(t *testing.T) {
 
 	yamlSrc, err := yaml.Marshal(tmp)
 	if err != nil {
-		t.Fatalf(err.Error())
+		t.Fatal(err)
 	}
 
 	fmt.Printf("yaml:\n%v\n", string(yamlSrc))

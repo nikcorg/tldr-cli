@@ -37,6 +37,15 @@ func (c *findCmd) Verbs() []string {
 	return []string{"find"}
 }
 
+func (c *findCmd) hasSubcommand(_ string, args []string) bool {
+	// With no following argument, "find one" searches for the word "one".
+	switch args[0] {
+	case "all", "one", "first":
+		return len(args) > 1
+	}
+	return false
+}
+
 func (c *findCmd) Init() {
 	c.filters = []findFilter{}
 	c.needle = ""
@@ -122,12 +131,12 @@ func (c *findCmd) Help(subcommand string, args ...string) {
 		Find an existing entry
 
 		__BINARY_NAME__ find <search term>
-		__BINARY_NAME__ find:all <search term>
+		__BINARY_NAME__ find all <search term>
 
 		Return all entries matching the search term
 
-		__BINARY_NAME__ find:one <search term>
-		__BINARY_NAME__ find:first <search term>
+		__BINARY_NAME__ find one <search term>
+		__BINARY_NAME__ find first <search term>
 
 		Return only the first match.
 	`), "__BINARY_NAME__", binaryName, -1))
